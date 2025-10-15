@@ -8,6 +8,7 @@
 /client-*
 /client-bot
 /public/*
+/.wwebjs_cache
 
 # Logs
 logs

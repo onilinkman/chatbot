@@ -4,7 +4,8 @@ import { RegistroAccionService } from 'src/registro_accion/registro_accion.servi
 import { SesionWhatsappService } from 'src/sesion_whatsapp/sesion_whatsapp.service';
 import { SesionWhatsapp } from 'src/sesion_whatsapp/entities/sesion_whatsapp.entity';
 import { Injectable, NotFoundException } from '@nestjs/common';
-import qrcode from 'qrcode-terminal';
+import QRCode from 'qrcode';
+//import qrcode2 from 'qrcode-terminal';
 import { logAlert } from 'src/Herramientas/herramienta.func';
 import { RespuestaTelefonoRegistroDto } from 'src/registro_accion/dto/respuesta-telefono-registro.dto';
 import { fetchBaileysImage } from './tools/fetchBaylisImg';
@@ -70,7 +71,9 @@ export class WebWhatsappService implements IBot {
 
         if (sock) {
             try {
-                await sock.logout(); // cierra sesión en WA
+                if (sock.pupPage && !sock.pupPage.isClosed()) {
+                    await sock.logout();
+                }
             } catch (e) {
                 console.log('⚠️ Error en logout:', e);
             }
@@ -78,7 +81,7 @@ export class WebWhatsappService implements IBot {
         }
 
         const fs = require('fs');
-        const path = `./${nombreSesion}/${nombreSesion}`;
+        const path = `./${nombreSesion}`;
         if (fs.existsSync(path)) {
             fs.rmSync(path, { recursive: true, force: true });
         }
@@ -101,6 +104,7 @@ export class WebWhatsappService implements IBot {
                         'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
                 },
             });
+            this.mapSock.set(nombreSesion, sock);
         } else {
             sock = this.mapSock.get(nombreSesion);
         }
@@ -108,9 +112,14 @@ export class WebWhatsappService implements IBot {
         if (!sock) return;
 
         sock.on('qr', async (qr: string) => {
-            //qrcode.generate(qr, { small: true });
-            console.log("hola",qr);
-            callback(qr);
+			try {
+				//qrcode2.generate(qr, { small: true });//para generar en la terminal
+                const dataUrl = await QRCode.toDataURL(qr);
+                callback(dataUrl.split(',')[1]);
+            } catch (error) {
+                console.log("Error al generar qr",error);
+                callback(qr);
+            }
         });
 
         sock.on('ready', () => {
@@ -132,6 +141,10 @@ export class WebWhatsappService implements IBot {
                 return;
 
             await this.recibirMensaje(msg, nombreSesion);
+        });
+
+        sock.on('disconnected', (reason) => {
+            console.log(`🚪 Cliente ${nombreSesion} desconectado:`, reason);
         });
 
         sock.initialize();

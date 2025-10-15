@@ -36,7 +36,7 @@ export class BotService {
 
     async deleteSesionWhatsapp(id: number, eliminado: number) {
         try {
-            return await this.deleteSesionWhatsapp(id, eliminado);
+            return await this.bot.deleteSesionWhatsapp(id, eliminado);
         } catch (error) {
             throw error;
         }
