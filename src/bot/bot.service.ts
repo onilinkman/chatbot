@@ -1,10 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import makeWASocket, {
-    DisconnectReason,
-    proto,
-    useMultiFileAuthState,
-    WASocket,
-} from 'baileys';
+
 import P from 'pino';
 import { toDataURL, toString } from 'qrcode';
 import { RespuestaTelefonoRegistroDto } from 'src/registro_accion/dto/respuesta-telefono-registro.dto';
@@ -14,6 +9,12 @@ import * as fs from 'fs';
 import { logAlert } from 'src/Herramientas/herramienta.func';
 import { fetchBaileysImage } from './tools/fetchBaylisImg';
 import PostMethodUrlImage from 'src/registro_accion/dto/PostMethodUrlImage.dto';
+import makeWASocket, {
+    DisconnectReason,
+    proto,
+    useMultiFileAuthState,
+    WASocket,
+} from '@whiskeysockets/baileys';
 
 @Injectable()
 export class BotService {
@@ -242,6 +243,13 @@ export class BotService {
                 ra.body.url_image,
                 ra.body.descripcion,
             );
+            return;
+        }
+
+        if (ra.status == 224 && typeof ra.body == 'object') {
+            await sock.sendMessage(jid, {
+                text: ra.body.descripcion + '\n' + ra.body['text'],
+            });
             return;
         }
 

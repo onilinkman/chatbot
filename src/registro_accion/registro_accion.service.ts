@@ -14,6 +14,7 @@ import { EjecutarAccionRespuesta, OpcionesBot } from './dto/tipos_auxiliares';
 import { RegistrandoEndpointDto } from './dto/registrando-endpoint.dto';
 import CacheEndpoint from './dto/cache-endpoint.dto';
 import PostMethodUrlImage from './dto/PostMethodUrlImage.dto';
+import PostMethodText from './dto/PostMethodText.dto';
 
 @Injectable()
 export class RegistroAccionService {
@@ -308,9 +309,16 @@ export class RegistroAccionService {
                     dataModel.status = 404;
                     return dataModel;
                 }
+                if (postMethod['url_image']) {
                 dataModel.body = postMethod;
                 dataModel.status = 223;
                 dataModel.message = 'generado correctamente';
+                }
+                if (postMethod['text']) {
+                    dataModel.body = postMethod;
+                    dataModel.status = 224;
+                    dataModel.message = 'generado correctamente';
+                }
 
                 return dataModel;
                 //this.accionVolverUltimoAccion(telefono);
@@ -337,6 +345,20 @@ export class RegistroAccionService {
         if (cacheEndpoint.endpoint.tipo === 'url_img') {
             try {
                 const pago: PostMethodUrlImage = await fetch(url, {
+                    method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(atributos),
+                }).then((data) => data.json());
+                return pago;
+            } catch (error) {
+                throw error;
+            }
+        }
+        if (cacheEndpoint.endpoint.tipo === 'text') {
+            try {
+                const pago: PostMethodText = await fetch(url, {
                     method,
                     headers: {
                         'Content-Type': 'application/json',

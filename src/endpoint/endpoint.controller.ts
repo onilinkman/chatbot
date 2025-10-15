@@ -6,11 +6,16 @@ import {
     Patch,
     Param,
     Delete,
+    Res,
+    Req,
 } from '@nestjs/common';
 import { EndpointService } from './endpoint.service';
 import { CreateEndpointDto } from './dto/create-endpoint.dto';
 import { UpdateEndpointDto } from './dto/update-endpoint.dto';
 import { PruebaQRDto } from './dto/prueba-qr.dto';
+import { ApiResponse } from 'src/models';
+import { Endpoint } from './entities/endpoint.entity';
+import { Request, Response } from 'express';
 
 @Controller('endpoint')
 export class EndpointController {
@@ -33,8 +38,27 @@ export class EndpointController {
     }
 
     @Get(':id')
-    findOne(@Param('id') id: string) {
-        return this.endpointService.findOne(+id);
+    async findOne(@Param('id') id: string) {
+        const apiResponse = new ApiResponse<Endpoint | null>();
+        const endpoint = await this.endpointService.findOne(+id);
+        apiResponse.status = 200;
+        apiResponse.mensaje = 'Se obtuvo correctamente';
+        apiResponse.body = endpoint;
+        return apiResponse;
+    }
+
+    @Post('/sumar')
+    ejemploEndpoint(@Res() res: Response, @Req() req: Request) {
+        const body = req.body as any;
+        const a = body.a;
+        const b = body.b;
+
+        return res
+            .status(200)
+            .send({
+                text: Number(a) + Number(b),
+                descripcion: '*aqui tiene la suma:* ',
+            });
     }
 
     @Patch(':id')

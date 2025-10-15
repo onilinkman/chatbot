@@ -81,6 +81,8 @@ export class BotRespuestaService {
                 'respuesta_origen',
                 'sesionWhatsapp',
                 'archivo',
+				'endpoint',
+				'endpoint.parametros'
             ],
             where: { id_bot_respuesta: id },
         });

@@ -47,8 +47,25 @@ export class EndpointService {
         return `This action returns all endpoint`;
     }
 
-    findOne(id: number) {
-        return `This action returns a #${id} endpoint`;
+    async findOne(id: number) {
+        try {
+            const parametro = await this.endpointRepository
+                .createQueryBuilder('endpoint')
+                .leftJoinAndSelect(
+                    'endpoint.parametros',
+                    'parametro',
+                    'parametro.eliminado=0',
+                )
+                .where(
+                    'endpoint.eliminado=0 AND endpoint.id_bot_respuesta=:id',
+                    { id },
+                )
+                .getOne();
+            return parametro;
+        } catch (error) {
+            const err = error as Error;
+            throw err;
+        }
     }
 
     update(id: number, updateEndpointDto: UpdateEndpointDto) {
