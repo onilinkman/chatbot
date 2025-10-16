@@ -5,7 +5,8 @@ WORKDIR /app
 RUN apt-get update -y && \
 	apt-get upgrade -y && \
 	apt-get install nano -y && \
-	apt-get install git -y
+	apt-get install git -y && \
+	apt-get install -y chromium
 
 RUN npm i -g @nestjs/cli
 

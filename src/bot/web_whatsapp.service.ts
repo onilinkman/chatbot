@@ -92,6 +92,7 @@ export class WebWhatsappService implements IBot {
         callback: (qrUrl: string) => void,
     ): Promise<void> {
         let sock: Client | null | undefined = null;
+        console.log(process.env.DIR_CHROMIUM);
         if (!this.mapSock?.get(nombreSesion)) {
             sock = new Client({
                 authStrategy: new LocalAuth({
@@ -101,7 +102,14 @@ export class WebWhatsappService implements IBot {
                 puppeteer: {
                     headless: true,
                     executablePath:
+                        process.env.DIR_CHROMIUM ??
                         'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+                    args: [
+                        '--no-sandbox',
+                        '--disable-setuid-sandbox',
+                        '--disable-dev-shm-usage', // útil en Docker
+                        '--disable-gpu',
+                    ],
                 },
             });
             this.mapSock.set(nombreSesion, sock);
@@ -112,12 +120,12 @@ export class WebWhatsappService implements IBot {
         if (!sock) return;
 
         sock.on('qr', async (qr: string) => {
-			try {
-				//qrcode2.generate(qr, { small: true });//para generar en la terminal
+            try {
+                //qrcode2.generate(qr, { small: true });//para generar en la terminal
                 const dataUrl = await QRCode.toDataURL(qr);
                 callback(dataUrl.split(',')[1]);
             } catch (error) {
-                console.log("Error al generar qr",error);
+                console.log('Error al generar qr', error);
                 callback(qr);
             }
         });
