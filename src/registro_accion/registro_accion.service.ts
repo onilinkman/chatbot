@@ -20,7 +20,11 @@ import PostMethodText from './dto/PostMethodText.dto';
 export class RegistroAccionService {
     private mapOpcionesBot: Map<
         String,
-        (text: string, telefono: Telefono) => Promise<OpcionesBot>
+        (
+            text: string,
+            telefono: Telefono,
+            nombre_sesion: string,
+        ) => Promise<OpcionesBot>
     > = new Map();
     mapEjecutarAccion: Map<
         string,
@@ -38,6 +42,7 @@ export class RegistroAccionService {
         this.mapOpcionesBot.set('/', this.mostrarAyuda);
         this.mapOpcionesBot.set('/ATRAS', this.volverUltimaAccion);
         this.mapOpcionesBot.set('/SALIR', this.salirDelBot);
+        this.mapOpcionesBot.set('/LISTA', this.listarBots);
 
         this.mapEjecutarAccion.set('eliminarChat', this.accionEliminarChat);
         this.mapEjecutarAccion.set(
@@ -77,6 +82,7 @@ export class RegistroAccionService {
             let fn = await this.elegirOpcionBot(
                 rtr.mensaje.trim().toUpperCase(),
                 telefono,
+                nombreSesion,
             );
 
             if (fn.terminar) {
@@ -130,7 +136,7 @@ export class RegistroAccionService {
                     nombreSesion,
                 );
                 if (!br) {
-                    dataModel.status = 404;
+                    dataModel.status = 405;
                     dataModel.body =
                         'Ingrese palabra clave para iniciar chat con _bot_';
                     dataModel.message = 'No se pudo iniciar la conversacion';
@@ -310,9 +316,9 @@ export class RegistroAccionService {
                     return dataModel;
                 }
                 if (postMethod['url_image']) {
-                dataModel.body = postMethod;
-                dataModel.status = 223;
-                dataModel.message = 'generado correctamente';
+                    dataModel.body = postMethod;
+                    dataModel.status = 223;
+                    dataModel.message = 'generado correctamente';
                 }
                 if (postMethod['text']) {
                     dataModel.body = postMethod;
@@ -385,6 +391,7 @@ export class RegistroAccionService {
     async elegirOpcionBot(
         text: string,
         telefono: Telefono,
+        nombre_sesion: string,
     ): Promise<OpcionesBot> {
         let opcionesBotMsg: OpcionesBot = {
             terminar: false,
@@ -395,7 +402,7 @@ export class RegistroAccionService {
 
         if (!fn) return opcionesBotMsg;
 
-        return fn(text, telefono);
+        return fn(text, telefono, nombre_sesion);
     }
 
     mostrarAyuda = async (
@@ -515,6 +522,28 @@ export class RegistroAccionService {
             terminar: true,
             msg: 'Se volvio hacia atras',
         };
+    };
+
+    listarBots = async (
+        text: string,
+        telefono: Telefono,
+        nombre_sesion: string,
+    ) => {
+        const br =
+            await this.botRespuestaService.findKeyWordsBot(nombre_sesion);
+        const texto = await this.armarTextoBots(br);
+        return {
+            terminar: true,
+            msg: texto,
+        };
+    };
+
+    armarTextoBots = async (brs: BotRespuesta[]): Promise<string> => {
+        let text = '';
+        for (let i = 0; i < brs.length; i++) {
+            text += brs[i].mensaje + '\n';
+        }
+        return text;
     };
 
     findOne(id: number) {

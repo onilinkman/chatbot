@@ -128,4 +128,14 @@ export class BotRespuestaController {
     remove(@Param('id') id: string) {
         return this.botRespuestaService.remove(+id);
     }
+
+    @Get('/lista/:nombre_sesion')
+    listarBots(@Param('nombre_sesion') nombre_sesion: string) {
+        try {
+            return this.botRespuestaService.findKeyWordsBot(nombre_sesion);
+        } catch (error) {
+            console.error(error);
+            return 'error';
+        }
+    }
 }

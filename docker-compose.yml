@@ -1,7 +1,7 @@
-version: "3.9"
+version: "3.3"
 
 services:
-  chatbot2:
+  whatsapp:
     image: chatbot
     container_name: chatbot
     hostname: f5158b352917
@@ -11,6 +11,7 @@ services:
       DB_USERNAME: "ADM_CHATBOT"
       DB_PWD: "orausu10"
       DB_SID: "appumsapdb.umsa.bo"
+      DIR_CHROMIUM: "/usr/bin/chromium"
       PORT: "4000"
     volumes:
       - /app_chatbot:/app
@@ -18,7 +19,7 @@ services:
       - "4000:4000"
     networks:
       instalacion-whatsapp_default:
-        ipv4_address: 172.28.0.3
+        
 networks:
   instalacion-whatsapp_default:
     external: true

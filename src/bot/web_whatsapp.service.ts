@@ -190,6 +190,9 @@ export class WebWhatsappService implements IBot {
             rtr,
             nombreSesion,
         );
+        if (ra.status == 405) {
+            return;
+        }
         if (ra.status == 222 && typeof ra.body == 'string') {
             this.enviarArchivo(nombreSesion, jid, ra.body, ra.message);
             return;

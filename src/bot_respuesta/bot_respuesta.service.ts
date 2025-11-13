@@ -81,8 +81,8 @@ export class BotRespuestaService {
                 'respuesta_origen',
                 'sesionWhatsapp',
                 'archivo',
-				'endpoint',
-				'endpoint.parametros'
+                'endpoint',
+                'endpoint.parametros',
             ],
             where: { id_bot_respuesta: id },
         });
@@ -91,7 +91,12 @@ export class BotRespuestaService {
 
     async findOneByNro(nro: number, respuesta_origen: BotRespuesta) {
         const br = await this.botRespuestaRepository.findOne({
-            relations: ['respuestas', 'archivo','endpoint','endpoint.parametros'],
+            relations: [
+                'respuestas',
+                'archivo',
+                'endpoint',
+                'endpoint.parametros',
+            ],
             where: {
                 nro,
                 eliminado: 0,
@@ -169,5 +174,28 @@ export class BotRespuestaService {
 
     remove(id: number) {
         return `This action removes a #${id} botRespuesta`;
+    }
+
+    async findKeyWordsBot(nombre_sesion: string) {
+        try {
+            const br = await this.botRespuestaRepository
+                .createQueryBuilder('br')
+                .innerJoin(
+                    'br.sesionWhatsapp',
+                    'sw',
+                    'sw.nombre_sesion = :nombre_sesion',
+                    {
+                        nombre_sesion,
+                    },
+                )
+                .leftJoinAndSelect('br.respuesta_origen', 'ro')
+
+                .where('br.eliminado=0')
+                .andWhere('ro.id_sesion_whatsapp is null')
+                .getMany();
+            return br;
+        } catch (error) {
+            throw error;
+        }
     }
 }
