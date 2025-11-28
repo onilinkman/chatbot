@@ -15,6 +15,7 @@ import { RegistrandoEndpointDto } from './dto/registrando-endpoint.dto';
 import CacheEndpoint from './dto/cache-endpoint.dto';
 import PostMethodUrlImage from './dto/PostMethodUrlImage.dto';
 import PostMethodText from './dto/PostMethodText.dto';
+import { logAlert } from 'src/Herramientas/herramienta.func';
 
 @Injectable()
 export class RegistroAccionService {
@@ -251,6 +252,7 @@ export class RegistroAccionService {
             return dataModel;
         } catch (error) {
             const err = error as Error;
+            console.log('Ultimo mensaje recibido:', rtr.mensaje);
             throw new Error('Error al guardar registro: ' + err.message);
         }
     }
@@ -304,30 +306,47 @@ export class RegistroAccionService {
                     }
                 }
             }
-            if (sw) {
-                dataModel.body = 'aqui la imagen o qr';
-                const postMethod = await this.armarBodyJson(nro_telefono);
-                this.getLimpiarMapMemoriaTelefono(nro_telefono);
+            try {
+                if (sw) {
+                    dataModel.body = 'aqui la imagen o qr';
+                    const postMethod = await this.armarBodyJson(nro_telefono);
+                    this.getLimpiarMapMemoriaTelefono(nro_telefono);
 
-                if (!postMethod) {
-                    dataModel.body = 'No se encontro qr';
-                    dataModel.message = 'No se encontro qr';
-                    dataModel.status = 404;
+                    if (!postMethod) {
+                        dataModel.body = 'No se encontro qr';
+                        dataModel.message = 'No se encontro qr';
+                        dataModel.status = 404;
+                        return dataModel;
+                    }
+                    if (postMethod['url_image']) {
+                        dataModel.body = postMethod;
+                        dataModel.status = 223;
+                        dataModel.message = 'generado correctamente';
+                    }
+                    if (postMethod['text']) {
+                        dataModel.body = postMethod;
+                        dataModel.status = 224;
+                        dataModel.message = 'generado correctamente';
+                    }
+
                     return dataModel;
+                    //this.accionVolverUltimoAccion(telefono);
                 }
-                if (postMethod['url_image']) {
-                    dataModel.body = postMethod;
-                    dataModel.status = 223;
-                    dataModel.message = 'generado correctamente';
-                }
-                if (postMethod['text']) {
-                    dataModel.body = postMethod;
-                    dataModel.status = 224;
-                    dataModel.message = 'generado correctamente';
-                }
+            } catch (error) {
+                logAlert('Error de peticion: ', nro_telefono, error);
+                logAlert('Borrando cache del ', nro_telefono);
+                this.getLimpiarMapMemoriaTelefono(nro_telefono);
+                const postMethod: PostMethodText = {
+                    descripcion:
+                        'Ocurrio un error con la comunicacion a los recursos, Comuniquese con el Dtic',
+                    url_image: '',
+                };
+
+                dataModel.body = postMethod;
+                dataModel.status = 224;
+                dataModel.message = 'Error al generar';
 
                 return dataModel;
-                //this.accionVolverUltimoAccion(telefono);
             }
         }
         dataModel.status = 201;

@@ -109,6 +109,7 @@ export class WebWhatsappService implements IBot {
                         '--disable-setuid-sandbox',
                         '--disable-dev-shm-usage', // útil en Docker
                         '--disable-gpu',
+                        '--user-data-dir=/tmp/whatsapp_profile',
                     ],
                 },
             });
@@ -151,11 +152,22 @@ export class WebWhatsappService implements IBot {
             await this.recibirMensaje(msg, nombreSesion);
         });
 
-        sock.on('disconnected', (reason) => {
+        sock.on('disconnected', async (reason) => {
             console.log(`🚪 Cliente ${nombreSesion} desconectado:`, reason);
+            try {
+                await sock.destroy();
+            } catch (e) {
+                console.log('error en disconnected', e);
+            }
+
+            this.mapSock.delete(nombreSesion);
         });
 
-        sock.initialize();
+        try {
+            sock.initialize();
+        } catch (error) {
+            console.log(`Error para la sesion ${nombreSesion}`, error);
+        }
     }
 
     getTextoMensaje(msg: Message): string {
@@ -179,44 +191,44 @@ export class WebWhatsappService implements IBot {
     }
 
     async recibirMensaje(mensaje: Message, nombreSesion: string) {
-        const jid = mensaje.from;
-        const msj = this.getTextoMensaje(mensaje);
-        const sock = this.mapSock.get(nombreSesion);
-        if (!sock || !jid) throw new Error('Error al buscar cliente');
-        const rtr = new RespuestaTelefonoRegistroDto();
-        rtr.nro_telefono = jid.split('@')[0];
-        rtr.mensaje = msj;
-        const ra = await this.registroAccionService.registroAccion(
-            rtr,
-            nombreSesion,
-        );
-        if (ra.status == 405) {
-            return;
-        }
-        if (ra.status == 222 && typeof ra.body == 'string') {
-            this.enviarArchivo(nombreSesion, jid, ra.body, ra.message);
-            return;
-        }
-
-        if (ra.status == 223 && typeof ra.body == 'object') {
-            this.enviarUrlImagen(
-                nombreSesion,
-                jid,
-                ra.body.url_image,
-                ra.body.descripcion,
-            );
-            return;
-        }
-
-        if (ra.status == 224 && typeof ra.body == 'object') {
-            await sock.sendMessage(
-                jid,
-                ra.body.descripcion + '\n' + ra.body['text'],
-            );
-            return;
-        }
-
         try {
+            const jid = mensaje.from;
+            const msj = this.getTextoMensaje(mensaje);
+            const sock = this.mapSock.get(nombreSesion);
+            if (!sock || !jid) throw new Error('Error al buscar cliente');
+            const rtr = new RespuestaTelefonoRegistroDto();
+            rtr.nro_telefono = jid.split('@')[0];
+            rtr.mensaje = msj;
+            const ra = await this.registroAccionService.registroAccion(
+                rtr,
+                nombreSesion,
+            );
+            if (ra.status == 405) {
+                return;
+            }
+            if (ra.status == 222 && typeof ra.body == 'string') {
+                this.enviarArchivo(nombreSesion, jid, ra.body, ra.message);
+                return;
+            }
+
+            if (ra.status == 223 && typeof ra.body == 'object') {
+                this.enviarUrlImagen(
+                    nombreSesion,
+                    jid,
+                    ra.body.url_image,
+                    ra.body.descripcion,
+                );
+                return;
+            }
+
+            if (ra.status == 224 && typeof ra.body == 'object') {
+                await sock.sendMessage(
+                    jid,
+                    ra.body.descripcion + '\n' + (ra.body['text'] ?? ''),
+                );
+                return;
+            }
+
             if (
                 (!this.mapResponseText.get(jid) ||
                     this.mapResponseText.get(jid) != ra.body) &&
@@ -240,11 +252,15 @@ export class WebWhatsappService implements IBot {
         descripcion: string,
     ) {
         if (!url_image) {
-            this.enviarMensaje(
-                nombreSesion,
-                jid,
-                'No se genero la url correctamente',
-            );
+            try {
+                this.enviarMensaje(
+                    nombreSesion,
+                    jid,
+                    'No se genero la url correctamente',
+                );
+            } catch (error) {
+                logAlert(error);
+            }
             return;
         }
         const sock = this.mapSock.get(nombreSesion);
