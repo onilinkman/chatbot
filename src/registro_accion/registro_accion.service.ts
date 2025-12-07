@@ -16,6 +16,7 @@ import CacheEndpoint from './dto/cache-endpoint.dto';
 import PostMethodUrlImage from './dto/PostMethodUrlImage.dto';
 import PostMethodText from './dto/PostMethodText.dto';
 import { logAlert } from 'src/Herramientas/herramienta.func';
+import RespuestaError from './dto/RespuestaError.dto';
 
 @Injectable()
 export class RegistroAccionService {
@@ -63,7 +64,7 @@ export class RegistroAccionService {
     async registroAccion(
         rtr: RespuestaTelefonoRegistroDto,
         nombreSesion: string,
-    ): Promise<DataModelBot<string | PostMethodUrlImage>> {
+    ): Promise<DataModelBot<string | PostMethodUrlImage | PostMethodText>> {
         const dataModel: DataModelBot<string | PostMethodUrlImage> =
             new DataModelBot<string | PostMethodUrlImage>();
         try {
@@ -287,9 +288,11 @@ export class RegistroAccionService {
         nro_telefono: string,
         mensaje: string,
         telefono: Telefono,
-    ): Promise<DataModelBot<string | PostMethodUrlImage>> {
+    ): Promise<DataModelBot<string | PostMethodUrlImage | PostMethodText>> {
         const m = this.mapParamsEndpoint.get(nro_telefono);
-        const dataModel = new DataModelBot<string | PostMethodUrlImage>();
+        const dataModel = new DataModelBot<
+            string | PostMethodUrlImage | PostMethodText
+        >();
         if (m) {
             let sw = true;
             const arr = Array.from(m.mapRegistroEndpoint.values());
@@ -313,11 +316,10 @@ export class RegistroAccionService {
                     this.getLimpiarMapMemoriaTelefono(nro_telefono);
 
                     if (!postMethod) {
-                        dataModel.body = 'No se encontro qr';
-                        dataModel.message = 'No se encontro qr';
-                        dataModel.status = 404;
+                        dataModel.status = 405;
                         return dataModel;
                     }
+
                     if (postMethod['url_image']) {
                         dataModel.body = postMethod;
                         dataModel.status = 223;
@@ -339,7 +341,7 @@ export class RegistroAccionService {
                 const postMethod: PostMethodText = {
                     descripcion:
                         'Ocurrio un error con la comunicacion a los recursos, Comuniquese con el Dtic',
-                    url_image: '',
+                    text: '',
                 };
 
                 dataModel.body = postMethod;
@@ -369,28 +371,72 @@ export class RegistroAccionService {
         });
         if (cacheEndpoint.endpoint.tipo === 'url_img') {
             try {
-                const pago: PostMethodUrlImage = await fetch(url, {
+                const data = await fetch(url, {
                     method,
                     headers: {
                         'Content-Type': 'application/json',
                     },
                     body: JSON.stringify(atributos),
-                }).then((data) => data.json());
-                return pago;
+                });
+                if (data.status >= 200 && data.status < 300) {
+                    const respuesta: PostMethodUrlImage = await data.json();
+                    return respuesta;
+                } else {
+                    const respuestaError: RespuestaError = await data.json();
+					console.log(`Error devuelto del servidor: ${url} Detalle:` ,respuestaError.registro)
+                    const respuesta: PostMethodText = {
+                        descripcion: "",
+                        text: respuestaError.message,
+                    };
+                    return respuesta;
+                }
             } catch (error) {
                 throw error;
             }
         }
         if (cacheEndpoint.endpoint.tipo === 'text') {
             try {
-                const pago: PostMethodText = await fetch(url, {
+                const data = await fetch(url, {
                     method,
                     headers: {
                         'Content-Type': 'application/json',
                     },
                     body: JSON.stringify(atributos),
-                }).then((data) => data.json());
-                return pago;
+                });
+                if (data.status >= 200 && data.status < 300) {
+                    const respuesta: PostMethodText = await data.json();
+                    return respuesta;
+                } else {
+                    const respuestaError: RespuestaError = await data.json();
+                    const respuesta: PostMethodText = {
+                        descripcion: respuestaError.message + '\n',
+                        text: respuestaError.registro,
+                    };
+                    return respuesta;
+                }
+            } catch (error) {
+                throw error;
+            }
+        }
+        if (cacheEndpoint.endpoint.tipo === 'vacio') {
+            try {
+                const data = await fetch(url, {
+                    method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(atributos),
+                });
+                if (data.status >= 200 && data.status < 300) {
+                    return null;
+                } else {
+                    const respuestaError: RespuestaError = await data.json();
+                    const respuesta: PostMethodText = {
+                        descripcion: respuestaError.message + '\n',
+                        text: respuestaError.registro,
+                    };
+                    return respuesta;
+                }
             } catch (error) {
                 throw error;
             }

@@ -8,13 +8,17 @@ import {
     Put,
     Req,
     Res,
+    UploadedFile,
+    UseInterceptors,
 } from '@nestjs/common';
 import { BotService } from './bot.service';
-import { Request, Response } from 'express';
+import { Request, response, Response } from 'express';
 import PostMensajeDto from './dto/post-mensaje.dto';
 import { ApiResponse } from 'src/models';
 import EnviarMensajeDto from './dto/enviar-mensaje.dto';
 import { logAlert } from 'src/Herramientas/herramienta.func';
+import EnviarArchivoDto from './dto/enviar-archivo.dto';
+import { FileInterceptor } from '@nestjs/platform-express';
 
 @Controller('whatsapp')
 export class BotController {
@@ -55,7 +59,7 @@ export class BotController {
             );
             logAlert(
                 `mensaje directo por "${clientName}": ` +
-                    `591${postMensajeDto.telefono} ${postMensajeDto.mensaje}`,
+                    `${postMensajeDto.telefono} ${postMensajeDto.mensaje}`,
             );
             myRes.status = 200;
             myRes.mensaje = 'Se envio mensaje correctamente';
@@ -67,6 +71,66 @@ export class BotController {
             myRes.mensaje = 'Error al enviar mensaje: ' + err.message;
             myRes.body = 'Error al enviar mensaje: ' + err.message;
             return res.status(myRes.status).send(myRes);
+        }
+    }
+
+    @Post('/enviarMensajeV2/:clientName')
+    async postMensajeV2(
+        @Body() postMensajeDto: EnviarMensajeDto,
+        @Param('clientName') clientName: string,
+        @Res() res: Response,
+    ) {
+        //Nota: enviar con este formato: 59179161442@s.whatsapp.net
+        const myRes = new ApiResponse<String>();
+        try {
+            await this.botService.enviarMensaje(
+                clientName,
+                `${postMensajeDto.telefono}`,
+                postMensajeDto.mensaje,
+            );
+            logAlert(
+                `mensaje directo por "${clientName}": ` +
+                    `${postMensajeDto.telefono} ${postMensajeDto.mensaje}`,
+            );
+            myRes.status = 200;
+            myRes.mensaje = 'Se envio mensaje correctamente';
+            myRes.body = 'Mensaje enviado';
+            return res.status(myRes.status).send(myRes);
+        } catch (error) {
+            const err = error as Error;
+            myRes.status = 409;
+            myRes.mensaje = 'Error al enviar mensaje: ' + err.message;
+            myRes.body = 'Error al enviar mensaje: ' + err.message;
+            return res.status(myRes.status).send(myRes);
+        }
+    }
+
+    @Post('/enviarArchivo/:clientName')
+    @UseInterceptors(FileInterceptor('file'))
+    async enviarArchivo(
+        @Body() datos: EnviarArchivoDto,
+        @UploadedFile() file: Express.Multer.File,
+        @Param('clientName') clienName: string,
+        @Res() response: Response,
+    ) {
+        console.log(datos);
+        console.log(file);
+        try {
+            await this.botService.enviarArchivoDirecto(
+                clienName,
+                datos.nombreArchivo,
+                datos.nro_telefono,
+                file.mimetype,
+                datos.descripcion,
+                file.buffer,
+            );
+            response.send(file);
+        } catch (error) {
+            console.log(error);
+            const respuesta = new ApiResponse();
+            respuesta.body = error as Error;
+            respuesta.mensaje = 'Error al enviar archivo';
+            response.status(409).send(respuesta);
         }
     }
 

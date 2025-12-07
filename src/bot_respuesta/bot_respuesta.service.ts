@@ -57,7 +57,7 @@ export class BotRespuestaService {
                 { id_sesion_whatsapp },
             )
             .where('br.id_respuesta_origen IS NULL')
-
+			.orderBy("respuestas.nro")
             .getMany();
         return br;
     }

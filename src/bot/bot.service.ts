@@ -96,4 +96,22 @@ export class BotService {
             mensaje,
         );
     }
+
+    async enviarArchivoDirecto(
+        nombreSesion: string,
+        nombreArchivo: string,
+        nro_telefono: string,
+        tipo: string,
+        descripcion: string,
+        documento: Buffer<ArrayBufferLike>,
+    ) {
+        return await this.bot.enviarArchivoDirecto(
+            nombreSesion,
+            nombreArchivo,
+            nro_telefono,
+            tipo,
+            descripcion,
+            documento,
+        );
+    }
 }

@@ -215,7 +215,7 @@ export class WebWhatsappService implements IBot {
                 this.enviarUrlImagen(
                     nombreSesion,
                     jid,
-                    ra.body.url_image,
+                    ra.body['url_image'],
                     ra.body.descripcion,
                 );
                 return;
@@ -263,11 +263,14 @@ export class WebWhatsappService implements IBot {
             }
             return;
         }
-        const sock = this.mapSock.get(nombreSesion);
-        if (!sock) return 'no inicio el servicio de whatsapp';
-
-        const { data, mimetype, fileName } = await fetchBaileysImage(url_image);
         try {
+            const sock = this.mapSock.get(nombreSesion);
+            if (!sock) return 'no inicio el servicio de whatsapp';
+
+            console.log(url_image);
+
+            const { data, mimetype, fileName } =
+                await fetchBaileysImage(url_image);
             const media = new MessageMedia(
                 mimetype,
                 data.toString('base64'),
@@ -331,5 +334,16 @@ export class WebWhatsappService implements IBot {
             throw err;
             //return { mensaje: 'Error al enviar mensaje: ' + error.message };
         }
+    }
+
+    async enviarArchivoDirecto(
+        nombreSesion: string,
+        nombreArchivo: string,
+        nro_telefono: string,
+        tipo: string,
+        descripcion: string,
+        documento: Buffer<ArrayBufferLike>,
+    ): Promise<{ mensaje: string }> {
+        throw new Error('hola');
     }
 }

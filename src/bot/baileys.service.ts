@@ -9,10 +9,12 @@ import { fetchBaileysImage } from './tools/fetchBaylisImg';
 import PostMethodUrlImage from 'src/registro_accion/dto/PostMethodUrlImage.dto';
 import makeWASocket, {
     DisconnectReason,
+    jidNormalizedUser,
     proto,
     useMultiFileAuthState,
+    WAMessage,
     WASocket,
-} from '@whiskeysockets/baileys';
+} from 'baileys';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { IBot } from './Ibot.service';
 
@@ -185,8 +187,13 @@ export class baileysService implements IBot {
             await sock.readMessages([message.key]);
             if (type == 'notify') {
                 // new messages
-                for (const message of messages) {
-                    await this.recibirMensajes(message, nombreSesion);
+                try {
+                    for (const message of messages) {
+                        await this.recibirMensajes(message, nombreSesion);
+                    }
+                } catch (error) {
+                    let err = error as Error;
+                    logAlert('Error en recibirMensaje', err.message);
                 }
             } else {
                 // old already seen / handled messages
@@ -196,7 +203,7 @@ export class baileysService implements IBot {
         });
     }
 
-    getTextoMensaje(mensaje: proto.IWebMessageInfo): string {
+    getTextoMensaje(mensaje: WAMessage): string {
         const m = mensaje.message;
 
         if (!m) return '';
@@ -212,12 +219,9 @@ export class baileysService implements IBot {
         return '';
     }
 
-    async recibirMensajes(
-        mensaje: proto.IWebMessageInfo,
-        nombreSesion: string,
-    ) {
-        const nro_whatsapp = mensaje.key.remoteJid;
-        const jid = mensaje.key.remoteJid;
+    async recibirMensajes(mensaje: WAMessage, nombreSesion: string) {
+        //const nro_whatsapp = mensaje.key.remoteJid;
+        const jid = mensaje.key.remoteJidAlt;
         /* console.log('numero whatsapp:', nro_whatsapp, jid);
         console.log('nuevo', mensaje.message);
         console.log('mensaje', mensaje.message?.conversation); */
@@ -240,9 +244,13 @@ export class baileysService implements IBot {
             this.enviarUrlImagen(
                 nombreSesion,
                 jid,
-                ra.body.url_image,
+                ra.body['url_image'],
                 ra.body.descripcion,
             );
+            return;
+        }
+
+        if (ra.status == 405) {
             return;
         }
 
@@ -284,11 +292,12 @@ export class baileysService implements IBot {
             );
             return;
         }
-        const sock = this.mapSock.get(nombreSesion);
-        if (!sock) return 'no inicio el servicio de whatsapp';
-
-        const { data, mimetype, fileName } = await fetchBaileysImage(url_image);
         try {
+            const sock = this.mapSock.get(nombreSesion);
+            if (!sock) return 'no inicio el servicio de whatsapp';
+
+            const { data, mimetype, fileName } =
+                await fetchBaileysImage(url_image);
             await sock.sendMessage(jid, {
                 image: data,
                 fileName,
@@ -341,7 +350,7 @@ export class baileysService implements IBot {
             throw new Error('Numero no registrado en whatsapp ' + nro_whatsapp);
 
         try {
-            await sock.sendMessage(jid, {
+            await sock.sendMessage(result[0].jid, {
                 text: mensaje,
             });
             return { mensaje: 'mensaje enviado' };
@@ -350,6 +359,43 @@ export class baileysService implements IBot {
             logAlert('Hubo un error al enviar mensaje: ' + error.message);
             throw err;
             //return { mensaje: 'Error al enviar mensaje: ' + error.message };
+        }
+    }
+
+    async enviarArchivoDirecto(
+        nombreSesion: string,
+        nombreArchivo: string,
+        nro_telefono: string,
+        tipo: string,
+        descripcion: string,
+        documento: Buffer<ArrayBufferLike>,
+    ): Promise<{ mensaje: string }> {
+        try {
+            const sock = this.mapSock.get(nombreSesion);
+            if (!sock) throw new Error('no inicio el servicio de whatsapp');
+
+            const nw = nro_telefono.replace('@s.whatsapp.net', ''); // por si acaso :v
+
+            const jid = nw + '@s.whatsapp.net';
+
+            const result = await sock.onWhatsApp(jid);
+
+            if (!result || result.length < 1)
+                throw new Error(
+                    'Numero no registrado en whatsapp ' + nro_telefono,
+                );
+
+            await sock.sendMessage(result[0].jid, {
+                document: documento,
+                mimetype: tipo,
+                caption: descripcion,
+                fileName: nombreArchivo,
+            });
+            return { mensaje: 'archivo enviado' };
+        } catch (error) {
+            const err = error as Error;
+            logAlert('Error ', err);
+            throw err;
         }
     }
 }

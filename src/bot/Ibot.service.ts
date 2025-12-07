@@ -1,3 +1,4 @@
+import { WAMediaUpload } from 'baileys';
 import { SesionWhatsapp } from 'src/sesion_whatsapp/entities/sesion_whatsapp.entity';
 
 export interface IBot {
@@ -45,4 +46,13 @@ export interface IBot {
     ): Promise<{
         mensaje: string;
     }>;
+
+    enviarArchivoDirecto(
+        nombreSesion: string,
+        nombreArchivo: string,
+        nro_telefono: string,
+        tipo: string,
+        descripcion: string,
+        documento: Buffer<ArrayBufferLike>,
+    ): Promise<{ mensaje: string }>;
 }

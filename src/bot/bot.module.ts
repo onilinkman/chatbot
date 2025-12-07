@@ -15,7 +15,7 @@ import { WebWhatsappService } from './web_whatsapp.service';
         BotService,
         {
             provide: 'IBot',
-            useClass: WebWhatsappService,
+            useClass: baileysService,//para cambiar la libreria que se usara para comunicarse con un servicio de chat
         },
     ],
     exports: [BotService],

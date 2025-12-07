@@ -29,7 +29,7 @@
     "@nestjs/platform-socket.io": "^11.1.5",
     "@nestjs/typeorm": "^11.0.0",
     "@nestjs/websockets": "^11.1.5",
-    "@whiskeysockets/baileys": "^6.7.20",
+    "baileys": "7.0.0-rc.9",
     "bcrypt": "^6.0.0",
     "libphonenumber-js": "^1.12.10",
     "multer": "^2.0.2",
