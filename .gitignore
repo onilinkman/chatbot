@@ -9,6 +9,7 @@
 /client-bot
 /public/*
 /.wwebjs_cache
+/dticbot
 
 # Logs
 logs

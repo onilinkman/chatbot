@@ -364,6 +364,7 @@ export class RegistroAccionService {
         const url = cacheEndpoint.endpoint.url;
         const method = cacheEndpoint.endpoint.metodo;
         const atributos: { [key: string]: string | number } = {};
+        atributos['cod_telefono'] = nro_telefono;
         cacheEndpoint.mapRegistroEndpoint.forEach((value) => {
             if (value.respuesta) {
                 atributos[value.parametro.nombre] = value.respuesta;
@@ -383,9 +384,12 @@ export class RegistroAccionService {
                     return respuesta;
                 } else {
                     const respuestaError: RespuestaError = await data.json();
-					console.log(`Error devuelto del servidor: ${url} Detalle:` ,respuestaError.registro)
+                    console.log(
+                        `Error devuelto del servidor: ${url} Detalle:`,
+                        respuestaError.registro,
+                    );
                     const respuesta: PostMethodText = {
-                        descripcion: "",
+                        descripcion: '',
                         text: respuestaError.message,
                     };
                     return respuesta;
