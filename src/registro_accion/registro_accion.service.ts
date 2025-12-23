@@ -100,6 +100,7 @@ export class RegistroAccionService {
                     rtr.nro_telefono,
                     rtr.mensaje,
                     telefono,
+                    nombreSesion,
                 );
             }
 
@@ -288,6 +289,7 @@ export class RegistroAccionService {
         nro_telefono: string,
         mensaje: string,
         telefono: Telefono,
+        nombre_sesion: string,
     ): Promise<DataModelBot<string | PostMethodUrlImage | PostMethodText>> {
         const m = this.mapParamsEndpoint.get(nro_telefono);
         const dataModel = new DataModelBot<
@@ -311,8 +313,12 @@ export class RegistroAccionService {
             }
             try {
                 if (sw) {
-                    dataModel.body = 'aqui la imagen o qr';
-                    const postMethod = await this.armarBodyJson(nro_telefono);
+                    dataModel.body =
+                        'Revise los campos que esten con el formato u orden correcto.';
+                    const postMethod = await this.armarBodyJson(
+                        nro_telefono,
+                        nombre_sesion,
+                    );
                     this.getLimpiarMapMemoriaTelefono(nro_telefono);
 
                     if (!postMethod) {
@@ -356,7 +362,7 @@ export class RegistroAccionService {
         return dataModel;
     }
 
-    armarBodyJson = async (nro_telefono: string) => {
+    armarBodyJson = async (nro_telefono: string, nombre_sesion: string) => {
         const cacheEndpoint = this.mapParamsEndpoint.get(nro_telefono);
         if (!cacheEndpoint) {
             return;
@@ -365,6 +371,7 @@ export class RegistroAccionService {
         const method = cacheEndpoint.endpoint.metodo;
         const atributos: { [key: string]: string | number } = {};
         atributos['cod_telefono'] = nro_telefono;
+        atributos['puerto'] = Number(process.env.PORT ?? 0);
         cacheEndpoint.mapRegistroEndpoint.forEach((value) => {
             if (value.respuesta) {
                 atributos[value.parametro.nombre] = value.respuesta;
