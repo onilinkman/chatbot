@@ -1,4 +1,5 @@
 import { RegistroAccion } from 'src/registro_accion/entities/registro_accion.entity';
+import { RegistroMensaje } from 'src/registro_mensajes/entities/registro_mensaje.entity';
 import {
     Column,
     Entity,
@@ -26,4 +27,10 @@ export class Telefono {
         (registro_accion) => registro_accion.telefono,
     )
     registro_acciones: RegistroAccion[];
+
+    @OneToMany(
+        () => RegistroMensaje,
+        (registro_mensajes) => registro_mensajes.telefono,
+    )
+    registro_mensajes: RegistroMensaje[];
 }

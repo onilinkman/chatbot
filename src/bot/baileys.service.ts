@@ -221,8 +221,8 @@ export class baileysService implements IBot {
 
     async recibirMensajes(mensaje: WAMessage, nombreSesion: string) {
         //const nro_whatsapp = mensaje.key.remoteJid;
-		const esJid=mensaje.key.remoteJid?.split("@")[1]=="s.whatsapp.net";
-        const jid = esJid?mensaje.key.remoteJid:mensaje.key.remoteJidAlt;
+        const esJid = mensaje.key.remoteJid?.split('@')[1] == 's.whatsapp.net';
+        const jid = esJid ? mensaje.key.remoteJid : mensaje.key.remoteJidAlt;
         /* console.log('numero whatsapp:', nro_whatsapp, jid);
         console.log('nuevo', mensaje.message);
         console.log('mensaje', mensaje.message?.conversation); */
@@ -398,5 +398,17 @@ export class baileysService implements IBot {
             logAlert('Error ', err);
             throw err;
         }
+    }
+
+    async enviarUrlImagenOficial(
+        nombreSesion: string,
+        jid: string,
+        url_image: string,
+        descripcion: string,
+        url_link: string,
+        descripcion_link: string,
+    ): Promise<'no inicio el servicio de whatsapp' | undefined> {
+        console.log('Esta funcion solo para la api oficial');
+        return;
     }
 }

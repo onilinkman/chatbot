@@ -28,6 +28,14 @@ export class ArchivoService {
         });
     }
 
+    async findOneByUrl(url: string) {
+        return await this.archivoRepository.findOne({
+            where: {
+                url: url,
+            },
+        });
+    }
+
     update(id: number, updateArchivoDto: UpdateArchivoDto) {
         return `This action updates a #${id} archivo`;
     }

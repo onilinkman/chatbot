@@ -13,6 +13,7 @@ import { WhatsappModule } from './whatsapp/whatsapp.module';
 import { EndpointModule } from './endpoint/endpoint.module';
 import { ParametroModule } from './parametro/parametro.module';
 import { ParamRespuestaModule } from './param_respuesta/param_respuesta.module';
+import { RegistroMensajesModule } from './registro_mensajes/registro_mensajes.module';
 
 @Module({
     imports: [
@@ -42,6 +43,7 @@ import { ParamRespuestaModule } from './param_respuesta/param_respuesta.module';
         EndpointModule,
         ParametroModule,
         ParamRespuestaModule,
+        RegistroMensajesModule,
     ],
     controllers: [],
     providers: [],

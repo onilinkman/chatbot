@@ -346,4 +346,16 @@ export class WebWhatsappService implements IBot {
     ): Promise<{ mensaje: string }> {
         throw new Error('hola');
     }
+
+    async enviarUrlImagenOficial(
+        nombreSesion: string,
+        jid: string,
+        url_image: string,
+        descripcion: string,
+        url_link: string,
+        descripcion_link: string,
+    ): Promise<'no inicio el servicio de whatsapp' | undefined> {
+        console.log('Esta funcion solo para la api oficial');
+        return;
+    }
 }

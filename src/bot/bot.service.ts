@@ -71,6 +71,24 @@ export class BotService {
         );
     }
 
+    async enviarUrlImagenOficial(
+        nombreSesion: string,
+        jid: string,
+        url_image: string,
+        descripcion: string,
+        url_link: string,
+        descripcion_link: string,
+    ): Promise<'no inicio el servicio de whatsapp' | undefined> {
+        return await this.bot.enviarUrlImagenOficial(
+            nombreSesion,
+            jid,
+            url_image,
+            descripcion,
+            url_link,
+            descripcion_link,
+        );
+    }
+
     async enviarArchivo(
         nombreSesion: string,
         nro_whatsapp: string,
