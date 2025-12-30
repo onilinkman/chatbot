@@ -58,7 +58,7 @@ export class ApiBusinessOficial implements IBot {
             to: nro_whatsapp,
             type: 'document',
             document: {
-                link: `https://pasarela.umsa.bo/api2/archivo/fileName/${pathFile}`,
+                link: `https://mensajeria.umsa.bo/api/archivo/fileName/${pathFile}`,
                 filename: nameFile,
                 caption: 'Aqui tiene el documento solicitado',
             },
