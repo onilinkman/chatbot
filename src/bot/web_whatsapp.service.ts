@@ -338,14 +338,14 @@ export class WebWhatsappService implements IBot {
 
     async enviarArchivoDirecto(
         nombreSesion: string,
-        nombreArchivo: string,
-        nro_telefono: string,
-        tipo: string,
+        nro_whatsapp: string,
+        pathFile: string,
+        nameFile: string,
         descripcion: string,
-        documento: Buffer<ArrayBufferLike>,
-    ): Promise<{ mensaje: string }> {
-        throw new Error('hola');
-    }
+    ): Promise<'no inicio el servicio de whatsapp' | undefined>{
+		console.log("no disponible para aqui")
+		return;
+	};
 
     async enviarUrlImagenOficial(
         nombreSesion: string,
