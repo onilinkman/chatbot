@@ -33,7 +33,9 @@ export class BotController {
         private readonly botService: BotService,
         private readonly registroAccionService: RegistroAccionService,
         private readonly registroMensajesService: RegistroMensajesService,
-    ) {}
+    ) {
+        this.startCleanupTask();
+    }
 
     @Post('/enviarMensaje')
     async enviarMensaje(@Body() body: EnviarMensajeDto, @Res() res: Response) {
@@ -239,6 +241,7 @@ export class BotController {
         @Query('hub.challenge') challenge: string,
     ) {
         console.log('hola', challenge);
+        console.log('nombre_sesion', this.NOMBRE_SESION);
 
         response.send(challenge).status(200);
     }
@@ -247,7 +250,7 @@ export class BotController {
     // Nota: todo lo de abajo tratar de refactorizarlo para que
     // vaya en service y no aqui en controller
 
-    NOMBRE_SESION = 'clien-umsa';
+    NOMBRE_SESION = process.env.NOMBRE_SESION ?? '';
 
     private mapResponseText: Map<string, string> = new Map();
     startCleanupTask(): void {
