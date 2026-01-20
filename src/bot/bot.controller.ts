@@ -206,6 +206,28 @@ export class BotController {
         }
     }
 
+    @Post('/pruebaGuardarMensaje')
+    async probarGuardadoDeMensaje(
+        @Body() datos: { mensaje: string; cod_telefono: string; wa_id: string },
+        @Res() res: Response,
+    ) {
+        try {
+            await this.registroMensajesService.guardarMensaje(
+                datos.mensaje,
+                datos.cod_telefono,
+                datos.wa_id,
+            );
+
+            res.status(200).send({
+                mensaje: 'ok',
+            });
+        } catch (error) {
+            res.status(409).send({
+                error,
+            });
+        }
+    }
+
     //########################## DESDE AQUI SOLO CREAREMOS ENDPOINTS PARA SOPORTAR LA API OFICIAL#############
 
     //"/api2/whatsapp/meta/v1/recepcion?hub.mode=subscribe&hub.challenge=2067425404&hub.verify_token=asdf"
@@ -286,11 +308,20 @@ export class BotController {
             this.NOMBRE_SESION,
         );
 
-        await this.registroMensajesService.guardarMensaje(
-            mensaje,
-            cod_telefono,
-            rmo.entry[0].changes[0].value.messages[0].id,
-        );
+        try {
+            await this.registroMensajesService.guardarMensaje(
+                mensaje,
+                cod_telefono,
+                rmo.entry[0].changes[0].value.messages[0].id,
+            );
+        } catch (error) {
+            logAlert(
+                'Error al guardar mensaje',
+                mensaje,
+                'WA_ID: ' + rmo.entry[0].changes[0].value.messages[0].id,
+            );
+            console.log(error);
+        }
 
         if (ra.status == 222 && typeof ra.body == 'string') {
             this.botService.enviarArchivo(

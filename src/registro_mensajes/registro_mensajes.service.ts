@@ -25,6 +25,15 @@ export class RegistroMensajesService {
             const rmdto = new CreateRegistroMensajeDto();
             rmdto.id_registro_mensaje = wa_id;
             rmdto.mensaje = mensaje.substring(0, 254);
+            if (Buffer.byteLength(rmdto.mensaje, 'utf8') > 255) {
+                logAlert(
+                    'A pesar del corte este mensaje sigue siendo bastante largo',
+                    wa_id,
+                    rmdto.mensaje,
+                );
+                rmdto.mensaje =
+                    'Este mensaje es muy largo a pesar del corte, debera buscar en los logs con esta wa_id';
+            }
             const oldT = await this.telefonoRepository.find({
                 where: {
                     nro_telefono: nro_telefono,
@@ -42,10 +51,11 @@ export class RegistroMensajesService {
             const tt = new Telefono();
             tt.id_telefono = rmdto.id_telefono;
             newcr.telefono = tt;
-            this.registroMensajesRepository.save(newcr);
+            await this.registroMensajesRepository.save(newcr);
         } catch (error) {
             const err = error as Error;
             logAlert(err);
+            throw error;
         }
     }
 
