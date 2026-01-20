@@ -94,12 +94,14 @@ export class BotService {
         nro_whatsapp: string,
         pathFile: string,
         nameFile: string,
+        descripcion: string,
     ) {
         return await this.bot.enviarArchivo(
             nombreSesion,
             nro_whatsapp,
             pathFile,
             nameFile,
+            descripcion,
         );
     }
 
@@ -117,19 +119,17 @@ export class BotService {
 
     async enviarArchivoDirecto(
         nombreSesion: string,
-        nombreArchivo: string,
-        nro_telefono: string,
-        tipo: string,
+        nro_whatsapp: string,
+        pathFile: string,
+        nameFile: string,
         descripcion: string,
-        documento: Buffer<ArrayBufferLike>,
     ) {
         return await this.bot.enviarArchivoDirecto(
             nombreSesion,
-            nombreArchivo,
-            nro_telefono,
-            tipo,
+            nro_whatsapp,
+            pathFile,
+            nameFile,
             descripcion,
-            documento,
         );
     }
 }

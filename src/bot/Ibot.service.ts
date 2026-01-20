@@ -46,6 +46,7 @@ export interface IBot {
         nro_whatsapp: string,
         pathFile: string,
         nameFile: string,
+        descripcion: string,
     ): Promise<'no inicio el servicio de whatsapp' | undefined>;
 
     enviarMensaje(
@@ -58,10 +59,9 @@ export interface IBot {
 
     enviarArchivoDirecto(
         nombreSesion: string,
-        nombreArchivo: string,
-        nro_telefono: string,
-        tipo: string,
+        nro_whatsapp: string,
+        pathFile: string,
+        nameFile: string,
         descripcion: string,
-        documento: Buffer<ArrayBufferLike>,
-    ): Promise<{ mensaje: string }>;
+    ): Promise<'no inicio el servicio de whatsapp' | undefined>;
 }

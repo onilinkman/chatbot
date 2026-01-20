@@ -135,7 +135,8 @@ export class RegistroAccionService {
 
             if (!ra) {
                 const br = await this.botRespuestaService.findOneByMessage(
-                    rtr.mensaje,
+                    //rtr.mensaje, Para actibar el bot
+                    process.env.BOT_NAME ?? rtr.mensaje, //cuando se active el multibot, comentar esto y descomentar lo de arriba
                     nombreSesion,
                 );
                 if (!br) {

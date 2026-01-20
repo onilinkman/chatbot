@@ -3,4 +3,5 @@ export default class EnviarArchivoDto {
     nro_telefono: string;
     tipo: string;
     descripcion: string;
+	file_url:string
 }

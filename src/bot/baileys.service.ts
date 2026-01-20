@@ -365,39 +365,13 @@ export class baileysService implements IBot {
 
     async enviarArchivoDirecto(
         nombreSesion: string,
-        nombreArchivo: string,
-        nro_telefono: string,
-        tipo: string,
+        nro_whatsapp: string,
+        pathFile: string,
+        nameFile: string,
         descripcion: string,
-        documento: Buffer<ArrayBufferLike>,
-    ): Promise<{ mensaje: string }> {
-        try {
-            const sock = this.mapSock.get(nombreSesion);
-            if (!sock) throw new Error('no inicio el servicio de whatsapp');
-
-            const nw = nro_telefono.replace('@s.whatsapp.net', ''); // por si acaso :v
-
-            const jid = nw + '@s.whatsapp.net';
-
-            const result = await sock.onWhatsApp(jid);
-
-            if (!result || result.length < 1)
-                throw new Error(
-                    'Numero no registrado en whatsapp ' + nro_telefono,
-                );
-
-            await sock.sendMessage(result[0].jid, {
-                document: documento,
-                mimetype: tipo,
-                caption: descripcion,
-                fileName: nombreArchivo,
-            });
-            return { mensaje: 'archivo enviado' };
-        } catch (error) {
-            const err = error as Error;
-            logAlert('Error ', err);
-            throw err;
-        }
+    ): Promise<'no inicio el servicio de whatsapp' | undefined> {
+        console.log('no disponible para aqui');
+        return;
     }
 
     async enviarUrlImagenOficial(

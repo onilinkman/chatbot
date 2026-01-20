@@ -19,7 +19,7 @@ import { ApiResponse } from 'src/models';
 import EnviarMensajeDto from './dto/enviar-mensaje.dto';
 import { logAlert } from 'src/Herramientas/herramienta.func';
 import EnviarArchivoDto from './dto/enviar-archivo.dto';
-import { FileInterceptor } from '@nestjs/platform-express';
+import { AnyFilesInterceptor, FileInterceptor } from '@nestjs/platform-express';
 import RecibirMensajeOficial from './dto/recibir-mensaje-oficial.dto';
 import TemplateRecibirOficial from './dto/template-recibir-oficial.dto';
 import { RegistroAccionService } from 'src/registro_accion/registro_accion.service';
@@ -33,7 +33,9 @@ export class BotController {
         private readonly botService: BotService,
         private readonly registroAccionService: RegistroAccionService,
         private readonly registroMensajesService: RegistroMensajesService,
-    ) {}
+    ) {
+        this.startCleanupTask();
+    }
 
     @Post('/enviarMensaje')
     async enviarMensaje(@Body() body: EnviarMensajeDto, @Res() res: Response) {
@@ -120,22 +122,45 @@ export class BotController {
     @UseInterceptors(FileInterceptor('file'))
     async enviarArchivo(
         @Body() datos: EnviarArchivoDto,
-        @UploadedFile() file: Express.Multer.File,
         @Param('clientName') clienName: string,
         @Res() response: Response,
     ) {
         console.log(datos);
-        console.log(file);
+        try {
+            await this.botService.enviarArchivo(
+                clienName,
+                datos.nro_telefono,
+                datos.file_url,
+                datos.nombreArchivo,
+                datos.descripcion,
+            );
+            response.send(datos.file_url);
+        } catch (error) {
+            console.log(error);
+            const respuesta = new ApiResponse();
+            respuesta.body = error as Error;
+            respuesta.mensaje = 'Error al enviar archivo';
+            response.status(409).send(respuesta);
+        }
+    }
+
+    @Post('/enviarArchivoDirecto/:clientName')
+    @UseInterceptors(AnyFilesInterceptor())
+    async enviarArchivoDirecto(
+        @Body() datos: EnviarArchivoDto,
+        @Param('clientName') clienName: string,
+        @Res() response: Response,
+    ) {
+        console.log(datos);
         try {
             await this.botService.enviarArchivoDirecto(
                 clienName,
-                datos.nombreArchivo,
                 datos.nro_telefono,
-                file.mimetype,
+                datos.file_url,
+                datos.nombreArchivo,
                 datos.descripcion,
-                file.buffer,
             );
-            response.send(file);
+            response.send(datos.file_url);
         } catch (error) {
             console.log(error);
             const respuesta = new ApiResponse();
@@ -238,6 +263,7 @@ export class BotController {
         @Query('hub.challenge') challenge: string,
     ) {
         console.log('hola', challenge);
+        console.log('nombre_sesion', this.NOMBRE_SESION);
 
         response.send(challenge).status(200);
     }
@@ -246,7 +272,7 @@ export class BotController {
     // Nota: todo lo de abajo tratar de refactorizarlo para que
     // vaya en service y no aqui en controller
 
-    NOMBRE_SESION = 'clien-umsa';
+    NOMBRE_SESION = process.env.NOMBRE_SESION ?? '';
 
     private mapResponseText: Map<string, string> = new Map();
     startCleanupTask(): void {
@@ -329,6 +355,7 @@ export class BotController {
                 cod_telefono,
                 ra.body,
                 ra.message,
+                'Aqui tiene el documento solicitado',
             );
             return;
         }

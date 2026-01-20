@@ -46,6 +46,7 @@ export class ApiBusinessOficial implements IBot {
         nro_whatsapp: string,
         pathFile: string,
         nameFile: string,
+        descripcion: string,
     ): Promise<'no inicio el servicio de whatsapp' | undefined> {
         const url = `https://graph.facebook.com/v22.0/${this.ID_PHONE}/messages`;
         const myHeaders = new Headers();
@@ -60,7 +61,7 @@ export class ApiBusinessOficial implements IBot {
             document: {
                 link: `https://mensajeria.umsa.bo/api/archivo/fileName/${pathFile}`,
                 filename: nameFile,
-                caption: 'Aqui tiene el documento solicitado',
+                caption: descripcion,
             },
         });
 
@@ -88,16 +89,38 @@ export class ApiBusinessOficial implements IBot {
 
     async enviarArchivoDirecto(
         nombreSesion: string,
-        nombreArchivo: string,
-        nro_telefono: string,
-        tipo: string,
+        nro_whatsapp: string,
+        pathFile: string,
+        nameFile: string,
         descripcion: string,
-        documento: Buffer<ArrayBufferLike>,
-    ): Promise<{ mensaje: string }> {
-        //esto para enviar a traves de un enpoint
-        return {
-            mensaje: '',
-        };
+    ): Promise<'no inicio el servicio de whatsapp' | undefined> {
+        const url = `https://graph.facebook.com/v22.0/${this.ID_PHONE}/messages`;
+        const myHeaders = new Headers();
+        myHeaders.append('Content-Type', 'application/json');
+        myHeaders.append('Authorization', `Bearer ${this.TOKEN_WHATSAPP}`);
+
+        const raw = JSON.stringify({
+            messaging_product: 'whatsapp',
+            recipient_type: 'individual',
+            to: nro_whatsapp,
+            type: 'document',
+            document: {
+                link: pathFile,
+                filename: nameFile,
+                caption: descripcion,
+            },
+        });
+
+        fetch(url, {
+            method: 'POST',
+            headers: myHeaders,
+            body: raw,
+            redirect: 'follow',
+        })
+            .then((response) => response.text())
+            .then((result) => console.log(result))
+            .catch((error) => console.error(error));
+        return;
     }
 
     async enviarMensaje(
